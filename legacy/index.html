@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrueStock — Verify &amp; Browse</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">TrueStock <span class="mark">Verify</span></div>
+    <nav class="nav">
+      <a href="index.html" class="active">Verify</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Authenticity check</p>
+      <h1>Confirm your product is the real thing.</h1>
+      <p>Enter the authenticity code printed on your product or its packaging. We'll match it against our registry and tell you if it's genuine.</p>
+    </section>
+
+    <section class="verify card">
+      <p class="section-title">Verify by code</p>
+      <div class="verify-row">
+        <input id="codeInput" type="text" placeholder="AUTH-XXXX-XXXX" autocomplete="off" />
+        <button class="btn" id="verifyBtn">Verify</button>
+      </div>
+      <div class="result" id="result"></div>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <p class="section-title" style="margin:0">Browse catalog</p>
+        <input class="search" id="search" type="text" placeholder="Search products…" />
+      </div>
+      <div class="grid" id="catalog"></div>
+    </section>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script src="js/user.js"></script>
+</body>
+</html>
