@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   seedIfEmpty,
   allProducts,
   verify,
+  logScan,
   productEvents,
   money,
   type Product,
@@ -14,7 +16,17 @@ import Thumb from "@/components/Thumb";
 import Timeline from "@/components/Timeline";
 import { CheckIcon, CrossIcon, AlertIcon, TickIcon } from "@/components/icons";
 
-export default function UserPage() {
+// Records the verification for the brand dashboard, then returns the result.
+function verifyAndLog(codeValue: string): VerifyResult {
+  const res = verify(codeValue);
+  if (res.status === "authentic") logScan("authentic", codeValue);
+  else if (res.status === "not_found") logScan("counterfeit", res.code);
+  else if (res.status === "flagged") logScan("flagged", codeValue);
+  return res;
+}
+
+function UserPageInner() {
+  const params = useSearchParams();
   const [mounted, setMounted] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [query, setQuery] = useState("");
@@ -25,7 +37,13 @@ export default function UserPage() {
     seedIfEmpty();
     setProducts(allProducts());
     setMounted(true);
-  }, []);
+    // Auto-verify when arriving from a scanned QR: /?code=AUTH-XXXX-XXXX
+    const c = params.get("code");
+    if (c) {
+      setCode(c);
+      setResult(verifyAndLog(c));
+    }
+  }, [params]);
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -39,7 +57,7 @@ export default function UserPage() {
   }, [products, query]);
 
   function onVerify() {
-    setResult(verify(code));
+    setResult(verifyAndLog(code));
   }
 
   return (
@@ -69,6 +87,10 @@ export default function UserPage() {
           </button>
         </div>
         {result && <VerifyResultView result={result} />}
+        <p className="hint" style={{ marginTop: 16, marginBottom: 0, color: "var(--ink-soft)", fontSize: 13 }}>
+          Found someone&apos;s lost device?{" "}
+          <a href="/recover">Report it here →</a>
+        </p>
       </section>
 
       <section>
@@ -110,7 +132,6 @@ export default function UserPage() {
                 ) : (
                   <span className="badge low">Out of stock</span>
                 )}
-                <div className="code">{p.code}</div>
               </article>
             ))}
           </div>
@@ -179,5 +200,13 @@ function VerifyResultView({ result }: { result: VerifyResult }) {
         {events}
       </div>
     </div>
+  );
+}
+
+export default function UserPage() {
+  return (
+    <Suspense fallback={<main className="container" />}>
+      <UserPageInner />
+    </Suspense>
   );
 }
